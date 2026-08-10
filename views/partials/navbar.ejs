@@ -1,0 +1,41 @@
+<nav class="navbar navbar-expand-lg navbar-dark navbar-bank py-3">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center" href="/">
+      <i class="bi bi-shield-shaded me-2 text-info fs-3"></i>
+      <span>NovaTrust Bank</span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#bankNavbar">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    
+    <div class="collapse navbar-collapse" id="bankNavbar">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4">
+        <% if (locals.user && user.username !== 'admin') { %>
+          <li class="nav-item"><a class="nav-link" href="/dashboard"><i class="bi bi-speedometer2 me-1"></i> Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="/transfer"><i class="bi bi-send me-1"></i> Send Money</a></li>
+          <li class="nav-item"><a class="nav-link" href="/statements"><i class="bi bi-file-earmark-text me-1"></i> Statements</a></li>
+          <li class="nav-item"><a class="nav-link" href="/profile"><i class="bi bi-person me-1"></i> Settings</a></li>
+        <% } else { %>
+          <li class="nav-item"><a class="nav-link" href="/about">About Us</a></li>
+          <li class="nav-item"><a class="nav-link" href="/installed-components">Components</a></li>
+          <li class="nav-item"><a class="nav-link" href="/personal-banking">Personal</a></li>
+          <li class="nav-item"><a class="nav-link" href="/business-banking">Business</a></li>
+          <li class="nav-item"><a class="nav-link" href="/faq">FAQ</a></li>
+          <li class="nav-item"><a class="nav-link" href="/contact">Contact</a></li>
+        <% } %>
+      </ul>
+      
+      <div class="d-flex align-items-center">
+        <% if (locals.user && user.username !== 'admin') { %>
+          <span class="text-white me-3 small d-none d-lg-inline">
+            Welcome, <strong><%= user.fullname %></strong>
+          </span>
+          <a href="/logout" class="btn btn-bank-accent btn-sm">Log Out</a>
+        <% } else { %>
+          <a href="/login" class="btn btn-outline-light btn-sm me-2">Log In</a>
+          <a href="/register" class="btn btn-bank-accent btn-sm">Register</a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</nav>

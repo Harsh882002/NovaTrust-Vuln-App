@@ -1,0 +1,86 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<!-- Hero section -->
+<div class="hero-section">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="badge bg-info text-dark mb-3 px-3 py-2 fw-bold text-uppercase">Next-Gen Digital Banking</span>
+        <h1 class="display-4 fw-bold mb-4">Secure & Reliable Corporate Banking</h1>
+        <p class="lead text-white-50 mb-5">Experience seamless financial transactions, intelligent asset monitoring, and premium credit facilities tailored for your dynamic needs.</p>
+        <div class="d-grid gap-2 d-md-flex justify-content-md-start">
+          <a href="/login" class="btn btn-bank-accent btn-lg px-4 me-md-2">Access Portal</a>
+          <a href="/about" class="btn btn-outline-light btn-lg px-4">Discover Solutions</a>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="card bg-white text-dark p-4 shadow-lg border-0 rounded-4">
+          <div class="d-flex align-items-center justify-content-between mb-4">
+            <h5 class="fw-bold m-0"><i class="bi bi-calculator me-2 text-primary"></i> Mortgage Calculator</h5>
+            <span class="text-primary small fw-semibold">Current Rate: 4.8% APR</span>
+          </div>
+          <div class="mb-3">
+            <label class="form-label text-muted small">Property Value ($)</label>
+            <input type="number" class="form-control form-control-bank" value="450000" id="prop-val">
+          </div>
+          <div class="mb-3">
+            <label class="form-label text-muted small">Down Payment ($)</label>
+            <input type="number" class="form-control form-control-bank" value="90000" id="down-pay">
+          </div>
+          <button class="btn btn-bank-primary w-100 py-3 mt-2" onclick="calculateMortgage()">Calculate Payments</button>
+          <div id="calc-result" class="text-center mt-3 fw-bold text-success fs-5"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Features Section -->
+<div class="container py-5 my-5">
+  <div class="row text-center mb-5">
+    <h2 class="fw-bold text-primary">Designed for the Modern Client</h2>
+    <p class="text-muted col-lg-6 mx-auto">Discover a suite of high-tier services engineered to make your daily banking efficient, clear, and highly secure.</p>
+  </div>
+  
+  <div class="row g-4">
+    <div class="col-md-4">
+      <div class="card bank-card border-0 h-100 p-4">
+        <div class="fs-1 text-primary mb-3"><i class="bi bi-phone"></i></div>
+        <h4 class="fw-bold">UPI & Mobile Transfers</h4>
+        <p class="text-muted">Instantly move funds between accounts locally and internationally using simplified virtual addresses and identifiers.</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card bank-card border-0 h-100 p-4">
+        <div class="fs-1 text-primary mb-3"><i class="bi bi-wallet2"></i></div>
+        <h4 class="fw-bold">High-Yield Deposits</h4>
+        <p class="text-muted">Earn competitive interest on savings accounts and term deposits to maximize returns on your idle investments.</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card bank-card border-0 h-100 p-4">
+        <div class="fs-1 text-primary mb-3"><i class="bi bi-credit-card-2-front"></i></div>
+        <h4 class="fw-bold">Premium Credit Cards</h4>
+        <p class="text-muted">Access concierge services, lounge passes, and uncapped cash-back privileges tailored around business travel requirements.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function calculateMortgage() {
+    const val = parseFloat(document.getElementById('prop-val').value);
+    const down = parseFloat(document.getElementById('down-pay').value);
+    if (!isNaN(val) && !isNaN(down) && val > down) {
+      const loan = val - down;
+      // Simple 30-year calculation simulation
+      const monthly = (loan * 0.048) / 12 + (loan / 360);
+      document.getElementById('calc-result').textContent = `Estimated Monthly: $${monthly.toFixed(2)}`;
+    } else {
+      document.getElementById('calc-result').textContent = 'Please enter valid numbers.';
+    }
+  }
+</script>
+
+<%- include('../partials/footer') %>

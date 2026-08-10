@@ -1,0 +1,63 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="container py-5 my-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1 class="display-6 fw-bold text-primary mb-2">Simulated Security Scanner Report</h1>
+      <p class="text-muted mb-0">Static Demonstration of Dependency Audit & Advisory Analysis</p>
+    </div>
+    <a href="/installed-components" class="btn btn-outline-secondary"><i class="bi bi-list-ul me-1"></i> View Component List</a>
+  </div>
+
+  <div class="card bank-card p-4 shadow-sm mb-4">
+    <div class="row align-items-center">
+      <div class="col-md-6 border-end">
+        <h5 class="fw-bold text-secondary mb-3">Scan Overview</h5>
+        <ul class="list-unstyled mb-0 lh-lg">
+          <li><strong>Scanner Tool:</strong> <%= scanReport.toolName %></li>
+          <li><strong>Scan Timestamp:</strong> <code class="text-dark"><%= scanReport.scanTime %></code></li>
+          <li><strong>Total Evaluated Components:</strong> <span class="badge bg-secondary"><%= scanReport.totalDependencies %></span></li>
+        </ul>
+      </div>
+      <div class="col-md-6 ps-md-4 mt-3 mt-md-0">
+        <h5 class="fw-bold text-secondary mb-3">Audit Result</h5>
+        <div class="d-flex align-items-center">
+          <span class="display-6 fw-bold text-success me-3"><%= scanReport.vulnerabilitiesFound %></span>
+          <div>
+            <span class="badge bg-success mb-1">Pass / Compliance Baseline Verified</span>
+            <p class="small text-muted mb-0"><%= scanReport.summary %></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card bank-card p-4 shadow-sm">
+    <h5 class="fw-bold text-primary mb-3">Audited Dependencies Detail</h5>
+    <div class="table-responsive">
+      <table class="table table-sm table-striped align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Package</th>
+            <th>Version</th>
+            <th>Severity</th>
+            <th>Security Advisory Note</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% scanReport.packages.forEach(p => { %>
+            <tr>
+              <td class="fw-bold"><%= p.name %></td>
+              <td><code><%= p.version %></code></td>
+              <td><span class="badge bg-info text-dark"><%= p.severity %></span></td>
+              <td class="small text-muted"><%= p.advisory %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

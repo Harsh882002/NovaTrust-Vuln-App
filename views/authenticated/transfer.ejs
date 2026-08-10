@@ -1,0 +1,85 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="container-fluid py-4">
+  <div class="row">
+    <!-- Sidebar -->
+    <div class="col-md-3 col-lg-2">
+      <%- include('../partials/sidebar') %>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="col-md-9 col-lg-10">
+      <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+        <h2 class="fw-bold text-primary mb-0">Domestic Money Transfer</h2>
+      </div>
+
+      <div class="row justify-content-center">
+        <div class="col-lg-8">
+          <div class="card bank-card p-4">
+            
+            <% if (success) { %>
+              <div class="alert alert-success py-2 small" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i> <%= success %>
+              </div>
+            <% } %>
+
+            <% if (error) { %>
+              <div class="alert alert-danger py-2 small" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i> <%= error %>
+              </div>
+            <% } %>
+
+            <form action="/transfer" method="POST">
+              <!-- Sender Account (read only) -->
+              <div class="mb-3">
+                <label class="form-label form-label-bank">Debit Account</label>
+                <input type="text" class="form-control form-control-bank" value="Savings Account (***<%= user.account_no.slice(-4) %>) - Balance: $<%= user.balance.toFixed(2) %>" readonly>
+              </div>
+
+              <!-- Beneficiary Selection -->
+              <div class="mb-3">
+                <div class="d-flex justify-content-between">
+                  <label for="beneficiary_id" class="form-label form-label-bank">Recipient Beneficiary</label>
+                  <a href="/beneficiaries" class="text-decoration-none small"><i class="bi bi-plus-circle"></i> Manage</a>
+                </div>
+                <select class="form-select form-control-bank" id="beneficiary_id" name="beneficiary_id" required>
+                  <option value="" disabled selected>Select a saved payee</option>
+                  <% if (beneficiaries && beneficiaries.length > 0) { %>
+                    <% beneficiaries.forEach(ben => { %>
+                      <option value="<%= ben.id %>"><%= ben.name %> - <%= ben.bank_name %> (Acc: <%= ben.account_no %>)</option>
+                    <% }) %>
+                  <% } else { %>
+                    <option value="" disabled>No beneficiaries defined. Add one first.</option>
+                  <% } %>
+                </select>
+              </div>
+
+              <!-- Amount -->
+              <div class="mb-3">
+                <label for="amount" class="form-label form-label-bank">Transfer Amount ($)</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light">$</span>
+                  <input type="number" class="form-control form-control-bank" id="amount" name="amount" step="0.01" min="1" placeholder="0.00" required>
+                </div>
+              </div>
+
+              <!-- Description -->
+              <div class="mb-4">
+                <label for="description" class="form-label form-label-bank">Remarks / Description</label>
+                <input type="text" class="form-control form-control-bank" id="description" name="description" placeholder="e.g. rent, groceries">
+              </div>
+
+              <!-- Button -->
+              <button type="submit" class="btn btn-bank-primary w-100 py-3 fw-bold">Initiate Instant Transfer</button>
+            </form>
+            
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,64 @@
+<div class="sidebar-bank card shadow-sm">
+  <div class="text-center mb-4 pb-3 border-bottom">
+    <div class="position-relative d-inline-block">
+      <img src="https://api.dicebear.com/7.x/bottts/svg?seed=<%= user.username %>" alt="User Avatar" class="img-thumbnail rounded-circle bg-light mb-2" style="width: 80px; height: 80px;">
+      <span class="position-absolute bottom-0 end-0 bg-success border border-white rounded-circle p-2" title="Online"></span>
+    </div>
+    <h5 class="mb-0 mt-2 text-primary"><%= user.fullname %></h5>
+    <span class="text-muted small">Acc No: <%= user.account_no %></span>
+  </div>
+  
+  <div class="nav flex-column nav-pills">
+    <a href="/dashboard" class="sidebar-link active-link-check" id="sb-dash">
+      <i class="bi bi-speedometer2 me-2 fs-5"></i> Dashboard
+    </a>
+    <a href="/account-summary" class="sidebar-link active-link-check" id="sb-summary">
+      <i class="bi bi-wallet2 me-2 fs-5"></i> Account Summary
+    </a>
+    <a href="/transfer" class="sidebar-link active-link-check" id="sb-transfer">
+      <i class="bi bi-send me-2 fs-5"></i> Transfer Money
+    </a>
+    <a href="/beneficiaries" class="sidebar-link active-link-check" id="sb-beneficiaries">
+      <i class="bi bi-people me-2 fs-5"></i> Beneficiaries
+    </a>
+    <a href="/statements" class="sidebar-link active-link-check" id="sb-statements">
+      <i class="bi bi-file-earmark-text me-2 fs-5"></i> Statements
+    </a>
+    <a href="/profile" class="sidebar-link active-link-check" id="sb-profile">
+      <i class="bi bi-gear me-2 fs-5"></i> Profile & Settings
+    </a>
+    <a href="/support" class="sidebar-link active-link-check" id="sb-support">
+      <i class="bi bi-question-circle me-2 fs-5"></i> Support Desk
+    </a>
+    <a href="/logout" class="sidebar-link text-danger mt-3">
+      <i class="bi bi-box-arrow-right me-2 fs-5"></i> Log Out
+    </a>
+  </div>
+</div>
+
+<script>
+  // Simple script to highlight current active page
+  document.addEventListener("DOMContentLoaded", () => {
+    const path = window.location.pathname;
+    // Clear active classes
+    document.querySelectorAll('.sidebar-link').forEach(link => {
+      link.classList.remove('active');
+    });
+    
+    if (path.includes('dashboard')) {
+      document.getElementById('sb-dash').classList.add('active');
+    } else if (path.includes('account-summary')) {
+      document.getElementById('sb-summary').classList.add('active');
+    } else if (path.includes('transfer')) {
+      document.getElementById('sb-transfer').classList.add('active');
+    } else if (path.includes('beneficiaries')) {
+      document.getElementById('sb-beneficiaries').classList.add('active');
+    } else if (path.includes('statements') || path.includes('transactions')) {
+      document.getElementById('sb-statements').classList.add('active');
+    } else if (path.includes('profile') || path.includes('settings')) {
+      document.getElementById('sb-profile').classList.add('active');
+    } else if (path.includes('support')) {
+      document.getElementById('sb-support').classList.add('active');
+    }
+  });
+</script>

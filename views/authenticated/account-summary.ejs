@@ -1,0 +1,98 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="container-fluid py-4">
+  <div class="row">
+    <!-- Sidebar -->
+    <div class="col-md-3 col-lg-2">
+      <%- include('../partials/sidebar') %>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="col-md-9 col-lg-10">
+      <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+        <h2 class="fw-bold text-primary mb-0">Account Details & Summary</h2>
+      </div>
+
+      <div class="row g-4">
+        <!-- Account Details Card -->
+        <div class="col-lg-7">
+          <div class="card bank-card p-4">
+            <h5 class="fw-bold text-primary mb-4"><i class="bi bi-info-circle me-2"></i> Savings Account Info</h5>
+            <div class="table-responsive">
+              <table class="table table-striped align-middle">
+                <tbody>
+                  <tr>
+                    <td class="text-muted fw-semibold">Account Holder:</td>
+                    <td><%= user.fullname %></td>
+                  </tr>
+                  <tr>
+                    <td class="text-muted fw-semibold">Account Number:</td>
+                    <td class="font-monospace"><%= user.account_no %></td>
+                  </tr>
+                  <tr>
+                    <td class="text-muted fw-semibold">Routing Identifier (ACH):</td>
+                    <td class="font-monospace">021000021</td>
+                  </tr>
+                  <tr>
+                    <td class="text-muted fw-semibold">Current Balance:</td>
+                    <td class="fw-bold text-success fs-5">$<%= user.balance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></td>
+                  </tr>
+                  <tr>
+                    <td class="text-muted fw-semibold">Status:</td>
+                    <td><span class="badge bg-success">Active / Standard</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Debit Card Details Card -->
+        <div class="col-lg-5">
+          <div class="card bank-card p-4 bg-dark text-white">
+            <h5 class="fw-bold text-info mb-4"><i class="bi bi-credit-card-2-front me-2"></i> Secure Card Settings</h5>
+            
+            <div class="p-3 bg-secondary bg-opacity-25 rounded mb-4">
+              <span class="text-white-50 small d-block mb-1">Card Number</span>
+              <h4 class="font-monospace"><%= user.card_no %></h4>
+              <div class="row mt-3">
+                <div class="col-6">
+                  <span class="text-white-50 small d-block">Expiry Date</span>
+                  <span class="fw-semibold"><%= user.card_expiry %></span>
+                </div>
+                <div class="col-6 text-end">
+                  <span class="text-white-50 small d-block">CVV</span>
+                  <span class="fw-semibold"><%= user.card_cvv %></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- PIN Display -->
+            <div class="border-top border-secondary pt-3 mt-2">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <span class="text-white-50 small d-block">ATM PIN (Active)</span>
+                  <span class="fw-bold fs-5 font-monospace text-info" id="pin-display" style="letter-spacing: 3px;">••••</span>
+                </div>
+                <button class="btn btn-sm btn-outline-info" onclick="togglePin()">Show PIN</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  let pinVisible = false;
+  const rawPin = "<%= user.card_pin %>";
+  function togglePin() {
+    pinVisible = !pinVisible;
+    document.getElementById('pin-display').textContent = pinVisible ? rawPin : '••••';
+  }
+</script>
+
+<%- include('../partials/footer') %>

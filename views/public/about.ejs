@@ -1,0 +1,42 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="container py-5 my-4">
+  <div class="row align-items-center g-5">
+    <div class="col-lg-6">
+      <h1 class="display-5 fw-bold text-primary mb-4">About NovaTrust Bank</h1>
+      <p class="lead">Established in 1998, NovaTrust Bank has stood as a bastion of financial transparency, corporate integrity, and premium wealth management.</p>
+      <p class="text-muted">We serve over 5 million retail and commercial clients globally, supported by a network of state-of-the-art datacenters and online interfaces. Our goal remains providing frictionless transactions alongside advanced asset security guarantees.</p>
+      <div class="border-start border-4 border-info p-3 bg-light rounded mt-4">
+        <p class="fst-italic mb-0">"Our mission is to establish lifelong relationships with our customers, protecting assets with the highest integrity guidelines."</p>
+        <span class="small text-primary fw-bold">- Board of Directors</span>
+      </div>
+    </div>
+    <div class="col-lg-6 text-center">
+      <div class="card border-0 bg-primary text-white p-4 rounded-4 shadow-lg mb-4">
+        <h3 class="mb-4">Key Milestones</h3>
+        <ul class="list-unstyled text-start lh-lg fs-5 mb-0">
+          <li><i class="bi bi-check-circle-fill text-info me-2"></i> $42B+ Assets Under Management</li>
+          <li><i class="bi bi-check-circle-fill text-info me-2"></i> 100+ Branches Worldwide</li>
+          <li><i class="bi bi-check-circle-fill text-info me-2"></i> ISO 27001 Security Certified</li>
+          <li><i class="bi bi-check-circle-fill text-info me-2"></i> 24/7 Premium Concierge</li>
+        </ul>
+      </div>
+
+      <% if (locals.techStack) { %>
+        <div class="card border text-start p-3 bg-light rounded-3 shadow-sm">
+          <h6 class="fw-bold text-dark mb-2"><i class="bi bi-cpu me-1 text-primary"></i> Technology Stack & Version Information</h6>
+          <div class="row g-2 small font-monospace">
+            <div class="col-6"><strong>Express:</strong> <code><%= techStack.expressVersion %></code></div>
+            <div class="col-6"><strong>Node.js:</strong> <code><%= techStack.nodeVersion %></code></div>
+            <div class="col-6"><strong>Bootstrap:</strong> <code><%= techStack.bootstrapVersion %></code></div>
+            <div class="col-6"><strong>jQuery:</strong> <code><%= techStack.jQueryVersion %></code></div>
+            <div class="col-12"><strong>SQLite:</strong> <code><%= techStack.sqliteVersion %></code></div>
+          </div>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,117 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="container-fluid py-4">
+  <div class="row">
+    <!-- Sidebar -->
+    <div class="col-md-3 col-lg-2">
+      <%- include('../partials/sidebar') %>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="col-md-9 col-lg-10">
+      <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+        <h2 class="fw-bold text-primary mb-0">Profile & Settings</h2>
+      </div>
+
+      <div class="row g-4">
+        <!-- Edit Profile Form -->
+        <div class="col-lg-7">
+          <div class="card bank-card p-4">
+            <h5 class="fw-bold text-primary mb-4"><i class="bi bi-person-gear me-2"></i> Update Personal Info</h5>
+            
+            <% if (success) { %>
+              <div class="alert alert-success py-2 small" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i> <%= success %>
+              </div>
+            <% } %>
+
+            <% if (error) { %>
+              <div class="alert alert-danger py-2 small" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i> <%= error %>
+              </div>
+            <% } %>
+
+            <form action="/profile" method="POST" class="mb-4 pb-4 border-bottom">
+              <div class="mb-3">
+                <label for="fullname" class="form-label form-label-bank">Full Name</label>
+                <input type="text" class="form-control form-control-bank" id="fullname" name="fullname" value="<%= user.fullname %>" required>
+              </div>
+
+              <div class="mb-3">
+                <label for="email" class="form-label form-label-bank">Email Address</label>
+                <input type="email" class="form-control form-control-bank" id="email" name="email" value="<%= user.email %>" required>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label form-label-bank">Username</label>
+                <input type="text" class="form-control form-control-bank" value="<%= user.username %>" readonly>
+                <small class="text-muted">Username modifications require branch supervisor approval.</small>
+              </div>
+
+              <button type="submit" class="btn btn-bank-primary py-2 mt-2">Save Profile Updates</button>
+            </form>
+
+            <!-- Secure Avatar Upload Form -->
+            <div>
+              <h6 class="fw-bold text-primary mb-3"><i class="bi bi-image me-2"></i> Profile Avatar Picture</h6>
+              <div class="d-flex align-items-center gap-3 mb-3">
+                <% if (user.avatar) { %>
+                  <img src="<%= user.avatar %>" alt="Profile Avatar" class="rounded-circle border" style="width: 64px; height: 64px; object-fit: cover;">
+                <% } else { %>
+                  <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold" style="width: 64px; height: 64px; font-size: 1.5rem;">
+                    <%= user.fullname ? user.fullname.charAt(0) : 'U' %>
+                  </div>
+                <% } %>
+                <div>
+                  <span class="small fw-bold text-dark d-block">Current Avatar</span>
+                  <span class="small text-muted">Supports JPG, PNG, GIF, or SVG up to 2MB.</span>
+                </div>
+              </div>
+
+              <form action="/profile/avatar" method="POST" enctype="multipart/form-data">
+                <div class="mb-3">
+                  <input type="file" class="form-control form-control-bank" name="avatarFile" required>
+                </div>
+                <button type="submit" class="btn btn-outline-primary py-2">
+                  <i class="bi bi-upload me-1"></i> Upload Secure Avatar
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Connection Settings (Cache Poisoning Host reflection) -->
+        <div class="col-lg-5">
+          <div class="card bank-card p-4">
+            <h5 class="fw-bold text-primary mb-4"><i class="bi bi-shield-check me-2"></i> Connection Integrity Logs</h5>
+            
+            <p class="small text-muted">The bank portal tracks active connection domains and client-agent descriptors to prevent session-hijacking.</p>
+            
+            <div class="p-3 bg-light rounded border mb-3">
+              <span class="text-muted small d-block mb-1">Server Target Domain:</span>
+              <!-- VULNERABILITY: Host Header value reflected in html response -->
+              <span class="font-monospace text-danger fw-bold" id="reflected-host-header"><%= hostHeaderVal %></span>
+            </div>
+
+            <div class="p-3 bg-light rounded border">
+              <span class="text-muted small d-block mb-1">Routing Protocol:</span>
+              <span class="font-monospace text-primary fw-bold">HTTP/1.1 over TLS 1.3</span>
+            </div>
+
+            <!-- Comment explaining the vulnerability for training verification -->
+            <!-- 
+              VULNERABILITY: Web Cache Poisoning (Host reflection)
+              The domain above reflects req.headers['x-forwarded-host'] or req.headers.host.
+              If an attacker supplies a poisoned host header, caching servers will cache this response,
+              delivering it to subsequent users with malicious links.
+            -->
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

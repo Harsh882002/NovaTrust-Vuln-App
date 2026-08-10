@@ -1,0 +1,54 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="container py-5 my-4">
+  <div class="row g-5">
+    <div class="col-md-5">
+      <h2 class="fw-bold text-primary mb-4">Contact Support</h2>
+      <p class="text-muted">Reach out to our customer care or institutional support lines for immediate assistance.</p>
+      
+      <div class="mt-4">
+        <h6 class="fw-bold text-primary mb-1"><i class="bi bi-telephone-fill me-2"></i> Retails & Cards</h6>
+        <p class="text-muted small">1-800-NOVATRUST (24/7 Toll-Free)</p>
+      </div>
+      <div class="mt-3">
+        <h6 class="fw-bold text-primary mb-1"><i class="bi bi-building me-2"></i> Corporate Desk</h6>
+        <p class="text-muted small">+1 (212) 555-TRUST (Mon-Fri 8AM-6PM EST)</p>
+      </div>
+      <div class="mt-3">
+        <h6 class="fw-bold text-primary mb-1"><i class="bi bi-geo-alt-fill me-2"></i> HQ Address</h6>
+        <p class="text-muted small">100 Financial District, New York, NY 10005</p>
+      </div>
+    </div>
+    <div class="col-md-7">
+      <div class="card bank-card p-4">
+        <h4 class="mb-4 text-primary">Inquiry Form</h4>
+        <form onsubmit="alert('Thank you for contacting NovaTrust! We will get back to you shortly.'); this.reset(); return false;">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label form-label-bank">Full Name</label>
+              <input type="text" class="form-control form-control-bank" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label form-label-bank">Email Address</label>
+              <input type="email" class="form-control form-control-bank" required>
+            </div>
+            <div class="col-12">
+              <label class="form-label form-label-bank">Subject</label>
+              <input type="text" class="form-control form-control-bank" required>
+            </div>
+            <div class="col-12">
+              <label class="form-label form-label-bank">Message Description</label>
+              <textarea class="form-control form-control-bank" rows="4" required></textarea>
+            </div>
+            <div class="col-12">
+              <button type="submit" class="btn btn-bank-primary w-100">Send Inquiry</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

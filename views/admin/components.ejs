@@ -1,0 +1,57 @@
+<%- include('../partials/header') %>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark py-3 border-bottom border-danger">
+  <div class="container">
+    <span class="navbar-brand fw-bold text-danger d-flex align-items-center">
+      <i class="bi bi-shield-lock-fill me-2 fs-3"></i>
+      <span>NovaTrust Private Admin Panel</span>
+    </span>
+    <div class="d-flex align-items-center text-white small">
+      <span>Active Host: <code class="text-success"><%= host %></code></span>
+      <span class="badge bg-danger ms-3">ADMIN ACCESS BYPASS ACTIVE</span>
+    </div>
+  </div>
+</nav>
+
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h3 class="fw-bold text-primary mb-1">Admin Software Inventory Review</h3>
+      <p class="text-muted small mb-0">Dependency enumeration interface for AppSec audits</p>
+    </div>
+    <a href="/admin" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i> Back to Dashboard</a>
+  </div>
+
+  <div class="card bank-card p-4 shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-striped align-middle mb-0 small">
+        <thead>
+          <tr>
+            <th>Package Name</th>
+            <th>Installed Version</th>
+            <th>Known Status</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (packages && packages.length > 0) { %>
+            <% packages.forEach(pkg => { %>
+              <tr>
+                <td class="fw-bold text-dark"><%= pkg.name %></td>
+                <td><code class="text-primary"><%= pkg.version %></code></td>
+                <td><span class="badge bg-secondary"><%= pkg.status %></span></td>
+                <td class="text-muted"><%= pkg.description %></td>
+              </tr>
+            <% }) %>
+          <% } else { %>
+            <tr>
+              <td colspan="4" class="text-center text-muted py-3">No inventory details available.</td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

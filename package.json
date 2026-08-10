@@ -1,0 +1,28 @@
+{
+  "name": "novatrust-bank",
+  "version": "1.0.0",
+  "description": "NovaTrust Bank - Modern Internet Banking Application (Intentionally Vulnerable)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "audit": "npm audit"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.6",
+    "ejs": "^3.1.10",
+    "express": "^4.19.2",
+    "express-session": "^1.18.0",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.2.0",
+    "sqlite3": "^5.1.7"
+  },
+  "_appsec_review_notes": {
+    "express": "Core HTTP server framework. Ensure routing and middleware are regularly audited for security updates.",
+    "ejs": "Templating engine. Verify template context variable escaping to prevent XSS.",
+    "sqlite3": "Database driver. Utilize parameterized queries to prevent SQL injection.",
+    "express-session": "Session management. Ensure secure cookie configurations (HttpOnly, Secure, SameSite).",
+    "cookie-parser": "Cookie parsing middleware. Monitor for header parsing vulnerabilities."
+  },
+  "author": "NovaTrust IT Security",
+  "license": "ISC"
+}

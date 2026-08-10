@@ -1,0 +1,85 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="container-fluid py-4">
+  <div class="row">
+    <!-- Sidebar -->
+    <div class="col-md-3 col-lg-2">
+      <%- include('../partials/sidebar') %>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="col-md-9 col-lg-10">
+      <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+        <h2 class="fw-bold text-primary mb-0">Manage Beneficiaries</h2>
+      </div>
+
+      <div class="row g-4">
+        <!-- Beneficiaries List -->
+        <div class="col-lg-7">
+          <div class="card bank-card p-4">
+            <h5 class="fw-bold text-primary mb-4"><i class="bi bi-people me-2"></i> Saved Payees</h5>
+            <div class="table-responsive">
+              <table class="table table-striped align-middle">
+                <thead>
+                  <tr>
+                    <th>Payee Name</th>
+                    <th>Account No</th>
+                    <th>Bank Name</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% if (beneficiaries && beneficiaries.length > 0) { %>
+                    <% beneficiaries.forEach(ben => { %>
+                      <tr>
+                        <td class="fw-semibold"><%= ben.name %></td>
+                        <td class="font-monospace"><%= ben.account_no %></td>
+                        <td><%= ben.bank_name %></td>
+                        <td>
+                          <a href="/transfer?beneficiary_id=<%= ben.id %>" class="btn btn-sm btn-bank-primary">Transfer</a>
+                        </td>
+                      </tr>
+                    <% }) %>
+                  <% } else { %>
+                    <tr>
+                      <td colspan="4" class="text-center text-muted py-4">No payees saved. Add one using the form.</td>
+                    </tr>
+                  <% } %>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Add Beneficiary Form -->
+        <div class="col-lg-5">
+          <div class="card bank-card p-4">
+            <h5 class="fw-bold text-primary mb-4"><i class="bi bi-plus-circle me-2"></i> Add New Beneficiary</h5>
+            <form action="/beneficiaries" method="POST">
+              <div class="mb-3">
+                <label for="name" class="form-label form-label-bank">Full Name</label>
+                <input type="text" class="form-control form-control-bank" id="name" name="name" placeholder="e.g. Alice Smith" required>
+              </div>
+
+              <div class="mb-3">
+                <label for="account_no" class="form-label form-label-bank">Account Number</label>
+                <input type="text" class="form-control form-control-bank" id="account_no" name="account_no" placeholder="e.g. 1002938481" required>
+              </div>
+
+              <div class="mb-3">
+                <label for="bank_name" class="form-label form-label-bank">Bank Name</label>
+                <input type="text" class="form-control form-control-bank" id="bank_name" name="bank_name" placeholder="e.g. Chase Bank" required>
+              </div>
+
+              <button type="submit" class="btn btn-bank-primary w-100 py-2">Add Beneficiary</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

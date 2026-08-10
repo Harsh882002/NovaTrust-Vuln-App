@@ -1,0 +1,53 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="container my-5">
+  <div class="auth-container card bank-card p-4 p-md-5">
+    <div class="text-center mb-4">
+      <i class="bi bi-shield-shaded text-primary display-4"></i>
+      <h3 class="fw-bold text-primary mt-2">Sign In to NovaTrust</h3>
+      <p class="text-muted small">Enter your secure internet banking credentials.</p>
+    </div>
+    
+    <% if (error) { %>
+      <div class="alert alert-danger py-2 small text-center" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i> <%= error %>
+      </div>
+    <% } %>
+
+    <% if (success) { %>
+      <div class="alert alert-success py-2 small text-center" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i> <%= success %>
+      </div>
+    <% } %>
+
+    <form action="/login" method="POST">
+      <div class="mb-3">
+        <label for="username" class="form-label form-label-bank">Username</label>
+        <input type="text" class="form-control form-control-bank" id="username" name="username" placeholder="e.g. john" required>
+      </div>
+      
+      <div class="mb-4">
+        <div class="d-flex justify-content-between">
+          <label for="password" class="form-label form-label-bank">Password</label>
+          <a href="/forgot-password" class="text-decoration-none small">Forgot?</a>
+        </div>
+        <input type="password" class="form-control form-control-bank" id="password" name="password" placeholder="••••••••" required>
+      </div>
+
+      <div class="mb-3 form-check">
+        <input type="checkbox" class="form-check-input" id="rememberMe">
+        <label class="form-check-label text-muted small" for="rememberMe">Remember username</label>
+      </div>
+      
+      <button type="submit" class="btn btn-bank-primary w-100 py-2">Log In Securely</button>
+    </form>
+
+    <div class="text-center mt-4 pt-3 border-top">
+      <span class="text-muted small">New to online banking?</span>
+      <a href="/register" class="text-decoration-none small fw-bold ms-1">Register Account</a>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

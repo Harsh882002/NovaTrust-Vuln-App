@@ -1,0 +1,203 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<!-- ChartJS CDN for dashboard metrics representation -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<div class="container-fluid py-4">
+  <div class="row">
+    <!-- Sidebar -->
+    <div class="col-md-3 col-lg-2">
+      <%- include('../partials/sidebar') %>
+    </div>
+    
+    <!-- Main Content Area -->
+    <div class="col-md-9 col-lg-10">
+      
+      <!-- Welcome Header -->
+      <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+        <div>
+          <h2 class="fw-bold text-primary mb-1">Financial Portal Dashboard</h2>
+          <p class="text-muted small mb-0">Welcome back, <%= user.fullname %>. Last checked login: Today.</p>
+        </div>
+        <div class="d-flex align-items-center">
+          <button class="btn btn-outline-secondary btn-sm me-2" onclick="location.reload();">
+            <i class="bi bi-arrow-clockwise"></i> Refresh
+          </button>
+          <span class="badge bg-success p-2">Status: Online</span>
+        </div>
+      </div>
+
+      <!-- Quick Summary Cards -->
+      <div class="row g-4 mb-4">
+        <!-- Card 1: Balance -->
+        <div class="col-md-4">
+          <div class="card bank-card p-4 h-100 bg-primary text-white position-relative overflow-hidden">
+            <div class="position-absolute end-0 bottom-0 opacity-10 fs-1" style="font-size: 8rem !important; transform: translate(20px, 30px);">
+              <i class="bi bi-wallet2"></i>
+            </div>
+            <span class="text-white-50 text-uppercase small fw-bold">Primary Savings</span>
+            <h2 class="display-6 fw-bold my-3">$<%= user.balance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></h2>
+            <div class="d-flex justify-content-between small text-white-50">
+              <span>Account: <%= user.account_no %></span>
+              <span>APY: 2.45%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Visa Debit -->
+        <div class="col-md-4">
+          <div class="card bank-card p-4 h-100 bg-dark text-white position-relative overflow-hidden">
+            <div class="position-absolute end-0 bottom-0 opacity-10 fs-1" style="font-size: 8rem !important; transform: translate(20px, 30px);">
+              <i class="bi bi-credit-card"></i>
+            </div>
+            <div class="d-flex justify-content-between align-items-start">
+              <span class="text-white-50 text-uppercase small fw-bold">Visa Debit Gold</span>
+              <span class="fw-bold text-info">VISA</span>
+            </div>
+            <h4 class="my-4 tracking-wide font-monospace"><%= user.card_no %></h4>
+            <div class="d-flex justify-content-between small text-white-50">
+              <span>Expiry: <%= user.card_expiry %></span>
+              <span>CVV: ***</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: Promo Redeem (Race Condition Entry) -->
+        <div class="col-md-4">
+          <div class="card bank-card p-4 h-100 border border-success">
+            <span class="text-muted text-uppercase small fw-bold">Redeem Credit Voucher</span>
+            <div class="my-3">
+              <div class="input-group">
+                <input type="text" class="form-control form-control-bank" id="promo-code" value="SAVE50" placeholder="Enter coupon" required>
+                <button class="btn btn-success" onclick="redeemPromo()">Apply Code</button>
+              </div>
+              <small class="text-muted mt-2 d-block">Use promo code <strong class="text-success">SAVE50</strong> (Limit: 1 use system-wide)</small>
+            </div>
+            <div id="promo-alert" class="small mt-2" style="display:none;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detail Row -->
+      <div class="row g-4">
+        <!-- Balance History Graph -->
+        <div class="col-lg-8">
+          <div class="card bank-card p-4 h-100">
+            <h5 class="fw-bold text-primary mb-4"><i class="bi bi-graph-up me-2"></i> Account Activity Trends</h5>
+            <div class="chart-container">
+              <canvas id="balanceChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Transactions -->
+        <div class="col-lg-4">
+          <div class="card bank-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <h5 class="fw-bold text-primary m-0"><i class="bi bi-clock-history me-2"></i> Recent Activity</h5>
+              <a href="/statements" class="text-decoration-none small fw-bold">See All</a>
+            </div>
+            
+            <div class="list-group list-group-flush">
+              <% if (transactions && transactions.length > 0) { %>
+                <% transactions.forEach(tx => { %>
+                  <div class="list-group-item px-0 py-3 d-flex justify-content-between align-items-center bg-transparent">
+                    <div>
+                      <h6 class="mb-0 fw-bold small text-dark"><%= tx.description %></h6>
+                      <small class="text-muted" style="font-size: 11px;"><%= tx.date %></small>
+                    </div>
+                    <span class="fw-bold <%= tx.type === 'Credit' ? 'text-success' : 'text-danger' %>">
+                      <%= tx.type === 'Credit' ? '+' : '-' %>$<%= tx.amount.toFixed(2) %>
+                    </span>
+                  </div>
+                <% }) %>
+              <% } else { %>
+                <p class="text-muted text-center py-4">No recent transactions.</p>
+              <% } %>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Balance trend initialization -->
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const ctx = document.getElementById('balanceChart').getContext('2d');
+    
+    // Hardcoded historical analytics mock matching john's seed data
+    const chart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: ['June 28', 'July 1', 'July 5', 'July 10', 'July 15', 'July 20', 'July 25', 'July 28'],
+        datasets: [{
+          label: 'Available Balance ($)',
+          data: [10000.00, 13800.00, 13734.00, 13584.00, 13426.00, 13451.00, 13751.00, <%= user.balance %>],
+          borderColor: '#0A2540',
+          backgroundColor: 'rgba(10, 37, 64, 0.05)',
+          fill: true,
+          tension: 0.3,
+          borderWidth: 2,
+          pointBackgroundColor: '#00D4B2'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            display: false
+          }
+        },
+        scales: {
+          y: {
+            grid: {
+              color: '#F1F5F9'
+            }
+          },
+          x: {
+            grid: {
+              display: false
+            }
+          }
+        }
+      }
+    });
+  });
+
+  async function redeemPromo() {
+    const code = document.getElementById('promo-code').value;
+    const alertDiv = document.getElementById('promo-alert');
+    alertDiv.style.display = 'none';
+
+    try {
+      const response = await fetch('/redeem', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code })
+      });
+      const data = await response.json();
+      
+      if (response.ok) {
+        alertDiv.className = 'alert alert-success py-2 small';
+        alertDiv.textContent = data.message;
+        alertDiv.style.display = 'block';
+        setTimeout(() => location.reload(), 2000);
+      } else {
+        alertDiv.className = 'alert alert-danger py-2 small';
+        alertDiv.textContent = data.error;
+        alertDiv.style.display = 'block';
+      }
+    } catch(err) {
+      alertDiv.className = 'alert alert-danger py-2 small';
+      alertDiv.textContent = 'API connection error.';
+      alertDiv.style.display = 'block';
+    }
+  }
+</script>
+
+<%- include('../partials/footer') %>

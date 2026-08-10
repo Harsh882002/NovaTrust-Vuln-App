@@ -1,0 +1,76 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="container-fluid py-4">
+  <div class="row">
+    <!-- Sidebar -->
+    <div class="col-md-3 col-lg-2">
+      <%- include('../partials/sidebar') %>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="col-md-9 col-lg-10">
+      <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+        <h2 class="fw-bold text-primary mb-0">Transaction Statements</h2>
+        
+        <form action="/statements" method="GET" class="d-flex align-items-center">
+          <div class="input-group">
+            <input type="text" class="form-control form-control-bank" name="search" placeholder="Search transactions..." value="<%= search %>">
+            <button class="btn btn-bank-primary" type="submit"><i class="bi bi-search"></i></button>
+          </div>
+          <% if (search) { %>
+            <a href="/statements" class="btn btn-outline-secondary ms-2">Reset</a>
+          <% } %>
+        </form>
+      </div>
+
+      <!-- Transaction List -->
+      <div class="card bank-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h5 class="fw-bold text-primary m-0"><i class="bi bi-list-ul me-2"></i> Account Ledger</h5>
+          <button class="btn btn-sm btn-outline-primary" onclick="window.print();"><i class="bi bi-printer"></i> Print Statement</button>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>Date / Time</th>
+                <th>Description</th>
+                <th>Type</th>
+                <th class="text-end">Amount</th>
+                <th class="text-end">Balance After</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if (transactions && transactions.length > 0) { %>
+                <% transactions.forEach(tx => { %>
+                  <tr>
+                    <td class="small text-muted"><%= tx.date %></td>
+                    <td class="fw-semibold text-dark"><%= tx.description %></td>
+                    <td>
+                      <span class="badge <%= tx.type === 'Credit' ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' %> px-2 py-1">
+                        <%= tx.type %>
+                      </span>
+                    </td>
+                    <td class="text-end fw-bold <%= tx.type === 'Credit' ? 'text-success' : 'text-danger' %>">
+                      <%= tx.type === 'Credit' ? '+' : '-' %>$<%= tx.amount.toFixed(2) %>
+                    </td>
+                    <td class="text-end font-monospace text-muted">$<%= tx.balance_after.toFixed(2) %></td>
+                  </tr>
+                <% }) %>
+              <% } else { %>
+                <tr>
+                  <td colspan="5" class="text-center text-muted py-4">No matching transactions found.</td>
+                </tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

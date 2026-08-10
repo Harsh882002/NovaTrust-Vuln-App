@@ -1,0 +1,53 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="container py-5 my-4">
+  <h2 class="text-center fw-bold text-primary mb-5">Frequently Asked Questions</h2>
+  
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="accordion" id="faqAccordion">
+        <div class="accordion-item mb-3 border rounded">
+          <h2 class="accordion-header" id="faq1">
+            <button class="accordion-button collapsed fw-bold text-primary" type="button" data-bs-toggle="collapse" data-bs-target="#collapse1">
+              How do I enable 2FA / Multifactor Authentication on my portal?
+            </button>
+          </h2>
+          <div id="collapse1" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+            <div class="accordion-body text-muted">
+              To enable 2FA, log in and navigate to Settings > Profile security. Our mobile banking tokens provide real-time notification prompts.
+            </div>
+          </div>
+        </div>
+        
+        <div class="accordion-item mb-3 border rounded">
+          <h2 class="accordion-header" id="faq2">
+            <button class="accordion-button collapsed fw-bold text-primary" type="button" data-bs-toggle="collapse" data-bs-target="#collapse2">
+              What should I do if my credit card is lost or stolen?
+            </button>
+          </h2>
+          <div id="collapse2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+            <div class="accordion-body text-muted">
+              Contact our toll-free 1-800-NOVATRUST line immediately or block your card directly via the Cards configuration tab inside the Portal.
+            </div>
+          </div>
+        </div>
+
+        <div class="accordion-item mb-3 border rounded">
+          <h2 class="accordion-header" id="faq3">
+            <button class="accordion-button collapsed fw-bold text-primary" type="button" data-bs-toggle="collapse" data-bs-target="#collapse3">
+              How secure is NovaTrust's digital banking app?
+            </button>
+          </h2>
+          <div id="collapse3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+            <div class="accordion-body text-muted">
+              Our applications implement rigorous banking-grade data storage protocols. We frequently undergo audit cycles to guarantee safety of customer accounts.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

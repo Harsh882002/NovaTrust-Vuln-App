@@ -1,0 +1,59 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="container-fluid py-4">
+  <div class="row">
+    <!-- Sidebar -->
+    <div class="col-md-3 col-lg-2">
+      <%- include('../partials/sidebar') %>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="col-md-9 col-lg-10">
+      <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+        <h2 class="fw-bold text-primary mb-0">Help & Support Desk</h2>
+      </div>
+
+      <div class="row justify-content-center">
+        <div class="col-lg-8">
+          <div class="card bank-card p-4">
+            
+            <% if (success) { %>
+              <div class="alert alert-success py-2 small" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i> <%= success %>
+              </div>
+            <% } %>
+
+            <form action="/support" method="POST">
+              <div class="mb-3">
+                <label for="category" class="form-label form-label-bank">Inquiry Classification</label>
+                <select class="form-select form-control-bank" id="category" name="category" required>
+                  <option value="dispute">Transaction Dispute</option>
+                  <option value="card">Card Blocking / Replacement</option>
+                  <option value="loan">Mortgage & Loan Queries</option>
+                  <option value="other">Other System Issues</option>
+                </select>
+              </div>
+
+              <div class="mb-3">
+                <label for="subject" class="form-label form-label-bank">Subject / Title</label>
+                <input type="text" class="form-control form-control-bank" id="subject" name="subject" placeholder="Brief summary" required>
+              </div>
+
+              <div class="mb-4">
+                <label for="details" class="form-label form-label-bank">Message Details</label>
+                <textarea class="form-control form-control-bank" id="details" name="details" rows="5" placeholder="Please supply transaction IDs or dates where appropriate..." required></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-bank-primary w-100 py-3 fw-bold">Submit Support Ticket</button>
+            </form>
+            
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

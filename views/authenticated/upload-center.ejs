@@ -1,0 +1,719 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="container-fluid py-4 bg-light">
+  <div class="row">
+    <!-- Sidebar -->
+    <div class="col-md-3 col-lg-2">
+      <%- include('../partials/sidebar') %>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="col-md-9 col-lg-10">
+      
+      <!-- Top Title & Controls Header -->
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-3 border-bottom bg-white p-3 rounded shadow-sm">
+        <div>
+          <h2 class="fw-bold text-primary mb-1">
+            <i class="bi bi-shield-upload text-warning me-2"></i> File Upload Security Training Module
+          </h2>
+          <p class="text-muted mb-0 small">
+            NovaTrust Bank AppSec Education & Multipart Upload Validation Suite (OWASP A01, A03, A04, A05, A09)
+          </p>
+        </div>
+        <div class="mt-2 mt-sm-0 d-flex gap-2">
+          <span class="badge bg-success fs-6 p-2 d-flex align-items-center">
+            <i class="bi bi-shield-check me-1"></i> Real Multipart Parser Active
+          </span>
+          <span class="badge bg-dark fs-6 p-2 d-flex align-items-center">
+            <i class="bi bi-cpu me-1"></i> 18 Validation Checks
+          </span>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <ul class="nav nav-pills mb-4 bg-white p-2 rounded shadow-sm border" id="uploadTab" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link active fw-bold py-2 px-3" id="tab-playground" data-bs-toggle="tab" data-bs-target="#content-playground" type="button" role="tab">
+            <i class="bi bi-play-circle-fill me-1"></i> Interactive Multipart Upload Tester
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link fw-bold py-2 px-3" id="tab-matrix" data-bs-toggle="tab" data-bs-target="#content-matrix" type="button" role="tab">
+            <i class="bi bi-grid-3x3-gap-fill me-1"></i> AppSec Security Matrix (18 Scenarios)
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link fw-bold py-2 px-3" id="tab-sop" data-bs-toggle="tab" data-bs-target="#content-sop" type="button" role="tab">
+            <i class="bi bi-journal-text me-1"></i> Secure Storage SOP & Architecture
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link fw-bold py-2 px-3" id="tab-logs" data-bs-toggle="tab" data-bs-target="#content-logs" type="button" role="tab">
+            <i class="bi bi-terminal-split me-1"></i> Security Audit Logs Console
+          </button>
+        </li>
+      </ul>
+
+      <!-- Tab Content Area -->
+      <div class="tab-content" id="uploadTabContent">
+        
+        <!-- ================================================================= -->
+        <!-- TAB 1: INTERACTIVE MULTIPART UPLOAD TESTER                        -->
+        <!-- ================================================================= -->
+        <div class="tab-pane fade show active" id="content-playground" role="tabpanel">
+          <div class="row g-4">
+            
+            <!-- Left Column: Upload Configuration Form -->
+            <div class="col-lg-6">
+              <div class="card border-0 shadow-sm rounded-3">
+                <div class="card-header bg-primary text-white py-3 d-flex justify-content-between align-items-center">
+                  <h5 class="card-title mb-0 fw-bold"><i class="bi bi-sliders me-2"></i> Multipart Upload Configuration</h5>
+                  <span class="badge bg-light text-dark">Real Multipart/Form-Data</span>
+                </div>
+                <div class="card-body p-4">
+                  
+                  <form id="uploadTestForm" enctype="multipart/form-data">
+                    
+                    <!-- Validation Profile Selection -->
+                    <div class="mb-4 p-3 bg-light rounded border">
+                      <label class="form-label fw-bold text-dark mb-2">Validation Profile Target</label>
+                      <div class="d-flex gap-3">
+                        <div class="form-check">
+                          <input class="form-check-input" type="radio" name="profile" id="profileSecure" value="secure" checked>
+                          <label class="form-check-label fw-bold text-success" for="profileSecure">
+                            <i class="bi bi-shield-lock-fill me-1"></i> Secure Profile (Reject Unsafe Uploads)
+                          </label>
+                        </div>
+                        <div class="form-check">
+                          <input class="form-check-input" type="radio" name="profile" id="profileVulnerable" value="vulnerable">
+                          <label class="form-check-label fw-bold text-danger" for="profileVulnerable">
+                            <i class="bi bi-exclamation-triangle-fill me-1"></i> Vulnerable Profile (Accept Lax, Save Inert)
+                          </label>
+                        </div>
+                      </div>
+                      <small class="text-muted d-block mt-2">
+                        <strong>Vulnerable Profile:</strong> Demonstrates lax validation findings by accepting uploads, but strictly saves them as non-executable <code>.inert</code> files outside the web root.
+                      </small>
+                    </div>
+
+                    <!-- Preset Scenario Dropdown -->
+                    <div class="mb-3">
+                      <label for="scenarioSelect" class="form-label fw-bold">Select Training Scenario Preset</label>
+                      <select class="form-select form-select-lg border-primary" id="scenarioSelect">
+                        <option value="custom" selected>-- Custom Upload Payload --</option>
+                        <% Object.keys(scenarios).forEach(key => { %>
+                          <option value="<%= key %>">[<%= scenarios[key].category %>] <%= scenarios[key].name %></option>
+                        <% }); %>
+                      </select>
+                    </div>
+
+                    <!-- File Upload Input -->
+                    <div class="mb-3">
+                      <label for="fileInput" class="form-label fw-bold">Select File Payload (filePayload)</label>
+                      <input class="form-control" type="file" id="fileInput" name="filePayload">
+                      <small class="text-muted">Direct file picker or select a preset above.</small>
+                    </div>
+
+                    <!-- Advanced Parameters Accordion -->
+                    <div class="accordion mb-4" id="advParamsAccordion">
+                      <div class="accordion-item border">
+                        <h2 class="accordion-header">
+                          <button class="accordion-button collapsed py-2 text-dark fw-bold bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#advParams">
+                            <i class="bi bi-gear-fill me-2 text-secondary"></i> Advanced Request & Header Overrides
+                          </button>
+                        </h2>
+                        <div id="advParams" class="accordion-collapse collapse" data-bs-parent="#advParamsAccordion">
+                          <div class="accordion-body p-3">
+                            
+                            <div class="mb-3">
+                              <label for="filenameOverride" class="form-label small fw-bold">Filename Override</label>
+                              <input type="text" class="form-control form-control-sm" id="filenameOverride" placeholder="e.g. shell.php.png or ../../public/avatar.jpg">
+                            </div>
+
+                            <div class="mb-3">
+                              <label for="mimeOverride" class="form-label small fw-bold">Content-Type / MIME Header Override</label>
+                              <input type="text" class="form-control form-control-sm" id="mimeOverride" placeholder="e.g. image/jpeg or application/x-php">
+                            </div>
+
+                            <div class="mb-3">
+                              <label for="targetPathOverride" class="form-label small fw-bold">Target Storage Path Override</label>
+                              <input type="text" class="form-control form-control-sm" id="targetPathOverride" placeholder="e.g. ../../public/shell.php">
+                            </div>
+
+                            <div class="mb-3 form-check form-switch">
+                              <input class="form-check-input" type="checkbox" id="clientBypassCheck">
+                              <label class="form-check-label small fw-bold text-danger" for="clientBypassCheck">
+                                Simulate Client-Side Validation Bypass (Direct HTTP Payload)
+                              </label>
+                            </div>
+
+                            <div class="mb-2">
+                              <label for="payloadText" class="form-label small fw-bold">Raw Payload Content (Text / Base64 / Script)</label>
+                              <textarea class="form-control form-control-sm code-font" id="payloadText" rows="3" placeholder="<?php system($_GET['cmd']); ?>"></textarea>
+                            </div>
+
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="button" id="btnExecuteTest" class="btn btn-primary btn-lg w-100 fw-bold shadow-sm">
+                      <i class="bi bi-play-fill me-2 fs-5"></i> Execute File Upload Security Test
+                    </button>
+                  </form>
+
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column: Interactive Results & Findings Inspector -->
+            <div class="col-lg-6">
+              <div class="card border-0 shadow-sm rounded-3 h-100">
+                <div class="card-header bg-dark text-white py-3 d-flex justify-content-between align-items-center">
+                  <h5 class="card-title mb-0 fw-bold"><i class="bi bi-search me-2 text-warning"></i> Inspection & Findings Console</h5>
+                  <span id="resultBadge" class="badge bg-secondary fs-6">Awaiting Test</span>
+                </div>
+                <div class="card-body p-4" id="resultsContainer">
+                  
+                  <div class="text-center py-5 text-muted" id="placeholderResults">
+                    <i class="bi bi-cpu fs-1 mb-3 text-secondary d-block"></i>
+                    <h5>No Active Upload Test</h5>
+                    <p class="small">Select a scenario preset or choose a file on the left, then click <strong>Execute File Upload Security Test</strong> to inspect validation check suites and audit logs.</p>
+                  </div>
+
+                  <div id="activeResults" class="d-none">
+                    
+                    <!-- Verdict Alert Banner -->
+                    <div id="verdictBanner" class="alert alert-danger d-flex align-items-center p-3 mb-3 rounded" role="alert">
+                      <i class="bi bi-shield-x fs-2 me-3" id="verdictIcon"></i>
+                      <div>
+                        <h6 class="alert-heading mb-1 fw-bold" id="verdictTitle">Security Violation Blocked</h6>
+                        <span class="small" id="verdictSubtitle">Detailed analysis generated below.</span>
+                      </div>
+                    </div>
+
+                    <!-- Results Subtabs -->
+                    <div class="card border mb-3">
+                      <div class="card-header bg-light py-2">
+                        <ul class="nav nav-tabs card-header-tabs" id="resultSubTabs">
+                          <li class="nav-item">
+                            <a class="nav-link active fw-bold small py-1" id="subtab-http-link" data-bs-toggle="tab" href="#subtab-http">HTTP Response</a>
+                          </li>
+                          <li class="nav-item">
+                            <a class="nav-link fw-bold small py-1" id="subtab-checks-link" data-bs-toggle="tab" href="#subtab-checks">18-Check Validation Suite</a>
+                          </li>
+                          <li class="nav-item">
+                            <a class="nav-link fw-bold small py-1" id="subtab-analysis-link" data-bs-toggle="tab" href="#subtab-analysis">AppSec Findings</a>
+                          </li>
+                          <li class="nav-item">
+                            <a class="nav-link fw-bold small py-1" id="subtab-log-link" data-bs-toggle="tab" href="#subtab-log">Audit Log</a>
+                          </li>
+                        </ul>
+                      </div>
+                      <div class="card-body p-3">
+                        <div class="tab-content">
+                          
+                          <!-- HTTP Subtab -->
+                          <div class="tab-pane fade show active" id="subtab-http">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                              <span class="badge bg-secondary fw-bold" id="httpStatusBadge">HTTP 400 Bad Request</span>
+                              <span class="small text-muted" id="httpHeaderContent">Content-Type: application/json</span>
+                            </div>
+                            <pre class="bg-dark text-light p-3 rounded small code-font mb-0" id="httpResponseJson" style="max-height: 250px; overflow-y: auto;"></pre>
+                          </div>
+
+                          <!-- 18-Check Suite Subtab -->
+                          <div class="tab-pane fade" id="subtab-checks">
+                            <h6 class="fw-bold text-primary mb-2">Validation Checks Evaluated:</h6>
+                            <div class="table-responsive" style="max-height: 250px; overflow-y: auto;">
+                              <table class="table table-sm table-striped small align-middle mb-0">
+                                <thead>
+                                  <tr>
+                                    <th>Validation Check</th>
+                                    <th>Status</th>
+                                    <th>Details</th>
+                                  </tr>
+                                </thead>
+                                <tbody id="checksTableBody"></tbody>
+                              </table>
+                            </div>
+                          </div>
+
+                          <!-- Analysis Subtab -->
+                          <div class="tab-pane fade" id="subtab-analysis">
+                            <div class="mb-2">
+                              <span class="fw-bold text-dark d-block">Primary Security Finding:</span>
+                              <span id="findingName" class="badge bg-danger fs-6 mb-2">Executable File Extension Detection</span>
+                            </div>
+                            <div class="row g-2 mb-2">
+                              <div class="col-6">
+                                <div class="p-2 border rounded bg-light">
+                                  <span class="small fw-bold text-muted d-block">OWASP Mapping</span>
+                                  <span class="small fw-bold text-primary" id="owaspText">A01:2021 - Broken Access Control</span>
+                                </div>
+                              </div>
+                              <div class="col-6">
+                                <div class="p-2 border rounded bg-light">
+                                  <span class="small fw-bold text-muted d-block">MITRE ATT&CK Mapping</span>
+                                  <span class="small fw-bold text-danger" id="mitreText">T1204.002</span>
+                                </div>
+                              </div>
+                            </div>
+                            <div class="p-2 border rounded bg-light mb-2">
+                              <span class="small fw-bold text-dark d-block">Expected Secure Behavior:</span>
+                              <p class="small text-muted mb-0" id="expectedBehaviorText">-</p>
+                            </div>
+                            <div class="p-2 border rounded bg-light">
+                              <span class="small fw-bold text-dark d-block">Remediation Guidance:</span>
+                              <p class="small text-muted mb-0" id="remediationText">-</p>
+                            </div>
+                          </div>
+
+                          <!-- Audit Log Subtab -->
+                          <div class="tab-pane fade" id="subtab-log">
+                            <span class="small fw-bold text-dark d-block mb-1">Generated Audit Log Entry:</span>
+                            <div class="p-3 bg-dark text-warning rounded small code-font text-break" id="auditLogPreview"></div>
+                            <small class="text-muted d-block mt-2">Log entry permanently recorded in SQLite <code>logs</code> audit table.</small>
+                          </div>
+
+                        </div>
+                      </div>
+                    </div>
+
+                  </div>
+
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- TAB 2: APPSEC SECURITY MATRIX (18 SCENARIOS)                       -->
+        <!-- ================================================================= -->
+        <div class="tab-pane fade" id="content-matrix" role="tabpanel">
+          <div class="card border-0 shadow-sm rounded-3 mb-4">
+            <div class="card-header bg-white py-3">
+              <div class="row align-items-center">
+                <div class="col-md-6">
+                  <h5 class="fw-bold text-primary mb-0"><i class="bi bi-grid-3x3-gap-fill me-2"></i> Unrestricted File Upload Vulnerability Matrix</h5>
+                </div>
+                <div class="col-md-6 text-md-end mt-2 mt-md-0">
+                  <span class="badge bg-primary me-1">Input Validation</span>
+                  <span class="badge bg-success me-1">File Naming</span>
+                  <span class="badge bg-warning text-dark me-1">Content Inspection</span>
+                  <span class="badge bg-danger me-1">Storage & Access</span>
+                </div>
+              </div>
+            </div>
+            <div class="card-body p-4">
+              
+              <div class="accordion" id="matrixAccordion">
+                <% let index = 0; %>
+                <% Object.keys(scenarios).forEach(key => { %>
+                  <% const s = scenarios[key]; %>
+                  <% index++; %>
+                  <div class="accordion-item mb-3 border rounded shadow-sm">
+                    <h2 class="accordion-header" id="heading_<%= key %>">
+                      <button class="accordion-button collapsed py-3" type="button" data-bs-toggle="collapse" data-bs-target="#collapse_<%= key %>">
+                        <div class="d-flex align-items-center w-100 justify-content-between pe-3">
+                          <div>
+                            <span class="badge bg-dark me-2">#<%= index %></span>
+                            <span class="fw-bold text-primary me-2"><%= s.name %></span>
+                            <span class="badge bg-secondary me-2"><%= s.category %></span>
+                          </div>
+                          <div>
+                            <span class="badge bg-outline-secondary me-2 text-dark border small"><%= s.owasp.split('-')[0] %></span>
+                          </div>
+                        </div>
+                      </button>
+                    </h2>
+                    <div id="collapse_<%= key %>" class="accordion-collapse collapse" data-bs-parent="#matrixAccordion">
+                      <div class="accordion-body p-4 bg-light">
+                        
+                        <p class="lead fs-6 mb-3 text-dark"><%= s.description %></p>
+
+                        <div class="row g-3 mb-3">
+                          <div class="col-md-6">
+                            <div class="p-3 bg-white border rounded h-100">
+                              <h6 class="fw-bold text-danger mb-2"><i class="bi bi-shield-slash me-1"></i> OWASP & MITRE ATT&CK Mapping</h6>
+                              <p class="small mb-1"><strong>OWASP Category:</strong> <span class="badge bg-danger"><%= s.owasp %></span></p>
+                              <p class="small mb-0"><strong>MITRE Technique:</strong> <span class="badge bg-warning text-dark"><%= s.mitre %></span></p>
+                            </div>
+                          </div>
+                          <div class="col-md-6">
+                            <div class="p-3 bg-white border rounded h-100">
+                              <h6 class="fw-bold text-success mb-2"><i class="bi bi-shield-check me-1"></i> Expected Secure Behavior</h6>
+                              <p class="small mb-0 text-muted"><%= s.expectedSecureBehavior %></p>
+                            </div>
+                          </div>
+                        </div>
+
+                        <!-- Example Request & Response -->
+                        <div class="row g-3 mb-3">
+                          <div class="col-md-6">
+                            <h6 class="fw-bold text-secondary small">Example HTTP Request</h6>
+                            <pre class="bg-dark text-info p-3 rounded small code-font mb-0" style="max-height: 180px; overflow-y: auto;"><%= s.exampleRequest %></pre>
+                          </div>
+                          <div class="col-md-6">
+                            <h6 class="fw-bold text-secondary small">Example HTTP Response</h6>
+                            <pre class="bg-dark text-warning p-3 rounded small code-font mb-0" style="max-height: 180px; overflow-y: auto;"><%= s.exampleResponse %></pre>
+                          </div>
+                        </div>
+
+                        <!-- Remediation & Audit Log -->
+                        <div class="p-3 bg-white border rounded mb-3">
+                          <h6 class="fw-bold text-primary mb-1"><i class="bi bi-wrench-adjustable me-1"></i> Remediation Guidance</h6>
+                          <p class="small text-muted mb-2"><%= s.remediation %></p>
+                          <h6 class="fw-bold text-dark small mb-1">Sample Security Audit Log:</h6>
+                          <div class="p-2 bg-dark text-light rounded small code-font"><%= s.sampleAuditLog %></div>
+                        </div>
+
+                        <button type="button" class="btn btn-outline-primary btn-sm fw-bold btn-load-scenario" data-scenario="<%= key %>">
+                          <i class="bi bi-play-circle me-1"></i> Load Scenario into Playground
+                        </button>
+
+                      </div>
+                    </div>
+                  </div>
+                <% }); %>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- TAB 3: SECURE STORAGE SOP & ARCHITECTURE                           -->
+        <!-- ================================================================= -->
+        <div class="tab-pane fade" id="content-sop" role="tabpanel">
+          <div class="card border-0 shadow-sm rounded-3 mb-4">
+            <div class="card-header bg-success text-white py-3">
+              <h5 class="fw-bold mb-0"><i class="bi bi-file-earmark-lock-fill me-2"></i> NovaTrust Secure File Storage SOP & Architecture Specification</h5>
+            </div>
+            <div class="card-body p-4">
+              
+              <div class="alert alert-info py-3 mb-4" role="alert">
+                <h6 class="fw-bold alert-heading mb-1"><i class="bi bi-info-circle-fill me-2"></i> Application Security Standard Operating Procedure (SOP-SEC-402)</h6>
+                <p class="small mb-0">This document establishes mandatory controls for handling user file uploads across NovaTrust Bank systems to prevent Remote Code Execution (RCE), Stored XSS, Directory Traversal, and Denial of Service.</p>
+              </div>
+
+              <!-- Pipeline Architecture Flowchart / Grid -->
+              <h5 class="fw-bold text-primary mb-3">Secure File Handling Defense-in-Depth Pipeline</h5>
+
+              <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                  <div class="card border-primary h-100 shadow-sm">
+                    <div class="card-header bg-primary text-white fw-bold py-2 small">Phase 1: Ingestion & Auth</div>
+                    <div class="card-body p-3 small">
+                      <ul class="mb-0 ps-3">
+                        <li>Mandatory session authentication check (<code>requireCustomer</code>).</li>
+                        <li>Request rate limiting & payload size cap (2MB max).</li>
+                        <li>Real <code>multipart/form-data</code> stream parsing via Multer memory storage.</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-md-4">
+                  <div class="card border-warning h-100 shadow-sm">
+                    <div class="card-header bg-warning text-dark fw-bold py-2 small">Phase 2: Strict Inspection</div>
+                    <div class="card-body p-3 small">
+                      <ul class="mb-0 ps-3">
+                        <li>Null-byte injection detection (<code>\0</code>, <code>%00</code>).</li>
+                        <li>Allowlist extension check (<code>.jpg, .png, .pdf, .txt</code>).</li>
+                        <li>Content-Type header verification.</li>
+                        <li>Binary magic-byte header inspection (<code>FF D8 FF</code>, <code>89 50 4E 47</code>).</li>
+                        <li>SVG script & XXE markup scanning.</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-md-4">
+                  <div class="card border-success h-100 shadow-sm">
+                    <div class="card-header bg-success text-white fw-bold py-2 small">Phase 3: Storage Isolation</div>
+                    <div class="card-body p-3 small">
+                      <ul class="mb-0 ps-3">
+                        <li>Randomized UUID filename generation (<code>crypto.randomUUID()</code>).</li>
+                        <li>Storage outside web root (<code>/storage/secure_uploads/</code>).</li>
+                        <li>Asynchronous antivirus scanning hook.</li>
+                        <li>Structured SQLite audit log registration.</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Code Walkthrough Section -->
+              <h5 class="fw-bold text-dark mb-3">Production Reference Implementation Code</h5>
+
+              <pre class="bg-dark text-light p-3 rounded small code-font mb-4" style="max-height: 400px; overflow-y: auto;">
+// Reference Secure Upload Validation Pipeline in Express.js
+const path = require('path');
+const crypto = require('crypto');
+const fs = require('fs');
+
+const SECURE_STORAGE_DIR = path.join(__dirname, '..', 'storage', 'secure_uploads');
+const ALLOWED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.pdf', '.txt'];
+
+exports.handleMultipartUpload = (req, res) => {
+  // 1. Session Auth Verification
+  if (!req.session || !req.session.user) {
+    return res.status(401).json({ statusCode: 401, validationResult: 'REJECTED' });
+  }
+
+  // 2. Extract and Sanitize Filename & Extension
+  const originalFilename = req.file ? req.file.originalname : 'upload.png';
+  if (originalFilename.includes('\\0') || originalFilename.includes('%00')) {
+    return res.status(400).json({ statusCode: 400, validationResult: 'REJECTED', reason: 'Null byte injection' });
+  }
+
+  const sanitizedBasename = path.basename(originalFilename).trim();
+  const fileExtension = (sanitizedBasename.match(/(\.[a-zA-Z0-9]+)$/) || [''])[0].toLowerCase();
+
+  if (!ALLOWED_EXTENSIONS.includes(fileExtension)) {
+    return res.status(400).json({ statusCode: 400, validationResult: 'REJECTED', reason: 'Invalid extension' });
+  }
+
+  // 3. Generate Random UUID Filename & Store Outside Web Root
+  const uniqueId = crypto.randomUUID();
+  const targetPath = path.join(SECURE_STORAGE_DIR, `${uniqueId}${fileExtension}`);
+  fs.writeFileSync(targetPath, req.file.buffer);
+
+  return res.status(200).json({ statusCode: 200, validationResult: 'PASSED', storageDirectory: 'Outside Web Root' });
+};</pre>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- TAB 4: SECURITY AUDIT LOGS CONSOLE                                 -->
+        <!-- ================================================================= -->
+        <div class="tab-pane fade" id="content-logs" role="tabpanel">
+          <div class="card border-0 shadow-sm rounded-3 mb-4">
+            <div class="card-header bg-dark text-white py-3 d-flex justify-content-between align-items-center">
+              <h5 class="fw-bold mb-0"><i class="bi bi-terminal-split text-warning me-2"></i> Security Audit Logs Feed</h5>
+              <button id="btnRefreshLogs" class="btn btn-sm btn-outline-light"><i class="bi bi-arrow-clockwise me-1"></i> Refresh Logs</button>
+            </div>
+            <div class="card-body p-4">
+              
+              <div class="table-responsive">
+                <table class="table table-hover table-striped align-middle small" id="logsTable">
+                  <thead class="table-dark">
+                    <tr>
+                      <th>ID</th>
+                      <th>Timestamp</th>
+                      <th>Event Message</th>
+                    </tr>
+                  </thead>
+                  <tbody id="logsTableBody">
+                    <% if (recentLogs && recentLogs.length > 0) { %>
+                      <% recentLogs.forEach(log => { %>
+                        <tr>
+                          <td><span class="badge bg-secondary"><%= log.id %></span></td>
+                          <td class="text-nowrap text-muted"><%= log.timestamp %></td>
+                          <td class="code-font text-break"><%= log.message %></td>
+                        </tr>
+                      <% }); %>
+                    <% } else { %>
+                      <tr>
+                        <td colspan="3" class="text-center py-4 text-muted">No upload security logs registered yet. Perform an upload test to generate log entries.</td>
+                      </tr>
+                    <% } %>
+                  </tbody>
+                </table>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       </script></svg>' },
+      mime_type: { filename: 'image.png', mime: 'application/x-executable', bypass: false, payload: 'MZExecutableCode' },
+      executable_extension: { filename: 'exploit.exe', mime: 'application/octet-stream', bypass: false, payload: 'MZExecutableBinary' },
+      path_validation: { filename: '../../public/shell.php', mime: 'image/png', targetPath: '../../public/shell.php', bypass: false, payload: '<?php system("whoami"); ?>' },
+      file_overwrite: { filename: 'existing_config.json', mime: 'application/json', bypass: false, payload: '{"overwrite": true}' },
+      randomized_filename: { filename: 'my_id_card.png', mime: 'image/png', bypass: false, payload: 'PNG_DATA_CONTENT' },
+      outside_web_root: { filename: 'passport_scan.pdf', mime: 'application/pdf', bypass: false, payload: '%PDF-1.4 secure file' },
+      malware_scan: { filename: 'eicar_test.txt', mime: 'text/plain', bypass: false, payload: 'X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*' },
+      logging_alert: { filename: 'security_test_log.png', mime: 'image/png', bypass: false, payload: 'VALID_PNG_CONTENT' }
+    };
+
+    scenarioSelect.addEventListener('change', (e) => {
+      const val = e.target.value;
+      if (presets[val]) {
+        filenameOverride.value = presets[val].filename || '';
+        mimeOverride.value = presets[val].mime || '';
+        targetPathOverride.value = presets[val].targetPath || '';
+        clientBypassCheck.checked = !!presets[val].bypass;
+        payloadText.value = presets[val].payload || '';
+      }
+    });
+
+    document.querySelectorAll('.btn-load-scenario').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const scenarioKey = btn.getAttribute('data-scenario');
+        scenarioSelect.value = scenarioKey;
+        scenarioSelect.dispatchEvent(new Event('change'));
+        const tabEl = document.getElementById('tab-playground');
+        const bsTab = new bootstrap.Tab(tabEl);
+        bsTab.show();
+      });
+    });
+
+    // Execute File Upload Security Test
+    btnExecuteTest.addEventListener('click', async () => {
+      const profile = document.getElementById('profileVulnerable').checked ? 'vulnerable' : 'secure';
+      
+      let filename = filenameOverride.value.trim();
+      let mimeType = mimeOverride.value.trim();
+      let payloadStr = payloadText.value;
+      let selectedFile = (fileInput.files && fileInput.files.length > 0) ? fileInput.files[0] : null;
+
+      if (selectedFile) {
+        if (!filename) filename = selectedFile.name;
+        if (!mimeType) mimeType = selectedFile.type || 'application/octet-stream';
+      }
+
+      if (!filename) filename = 'upload_test.png';
+      if (!mimeType) mimeType = 'image/png';
+      if (!payloadStr) payloadStr = 'Sample upload file payload text.';
+
+      // Construct FormData for Real Multipart/Form-Data Submission
+      const formData = new FormData();
+      formData.append('profile', profile);
+      formData.append('scenarioId', scenarioSelect.value);
+      formData.append('filenameOverride', filename);
+      formData.append('mimeOverride', mimeType);
+      formData.append('targetPathOverride', targetPathOverride.value.trim());
+
+      if (selectedFile) {
+        formData.append('filePayload', selectedFile, filename);
+      } else {
+        const blob = new Blob([payloadStr], { type: mimeType });
+        formData.append('filePayload', blob, filename);
+      }
+
+      try {
+        btnExecuteTest.disabled = true;
+        btnExecuteTest.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Parsing Multipart Data...';
+
+        const res = await fetch('/upload-center/multipart', {
+          method: 'POST',
+          body: formData
+        });
+
+        const data = await res.json();
+        btnExecuteTest.disabled = false;
+        btnExecuteTest.innerHTML = '<i class="bi bi-play-fill me-2 fs-5"></i> Execute File Upload Security Test';
+
+        // Render Results
+        placeholderResults.classList.add('d-none');
+        activeResults.classList.remove('d-none');
+
+        const isSuccess = data.validationResult === 'PASSED' || data.validationResult === 'ACCEPTED_LAX_PROFILE';
+
+        if (isSuccess) {
+          resultBadge.className = data.validationResult === 'ACCEPTED_LAX_PROFILE' ? 'badge bg-warning text-dark fs-6' : 'badge bg-success fs-6';
+          resultBadge.innerText = data.validationResult === 'ACCEPTED_LAX_PROFILE' ? 'ACCEPTED (LAX PROFILE)' : 'PASSED (SECURE PROFILE)';
+
+          verdictBanner.className = data.validationResult === 'ACCEPTED_LAX_PROFILE' ? 'alert alert-warning d-flex align-items-center p-3 mb-3 rounded' : 'alert alert-success d-flex align-items-center p-3 mb-3 rounded';
+          verdictIcon.className = data.validationResult === 'ACCEPTED_LAX_PROFILE' ? 'bi bi-exclamation-triangle fs-2 me-3 text-warning' : 'bi bi-shield-check fs-2 me-3 text-success';
+          verdictTitle.innerText = data.validationResult === 'ACCEPTED_LAX_PROFILE' ? 'Upload Accepted Under Vulnerable Profile (Saved Inert)' : 'Upload Successfully Validated & Saved';
+          verdictSubtitle.innerText = data.primaryFinding ? data.primaryFinding.reason : 'File upload validation complete.';
+        } else {
+          resultBadge.className = 'badge bg-danger fs-6';
+          resultBadge.innerText = 'REJECTED BY SERVER';
+
+          verdictBanner.className = 'alert alert-danger d-flex align-items-center p-3 mb-3 rounded';
+          verdictIcon.className = 'bi bi-shield-x fs-2 me-3 text-danger';
+          verdictTitle.innerText = `Security Threat Rejected (HTTP ${res.status})`;
+          verdictSubtitle.innerText = (data.primaryFinding && data.primaryFinding.reason) ? data.primaryFinding.reason : 'Server rejected file upload.';
+        }
+
+        // HTTP Inspector
+        httpStatusBadge.innerText = `HTTP ${res.status} ${res.statusText || ''}`;
+        httpStatusBadge.className = isSuccess ? 'badge bg-success fw-bold' : 'badge bg-danger fw-bold';
+        httpResponseJson.innerText = JSON.stringify(data, null, 2);
+
+        // Render 18-Check Validation Suite Table
+        checksTableBody.innerHTML = '';
+        if (data.allChecks && data.allChecks.length > 0) {
+          data.allChecks.forEach(c => {
+            const tr = document.createElement('tr');
+            const statusBadge = c.passed ? '<span class="badge bg-success">PASS</span>' : '<span class="badge bg-danger">FAIL</span>';
+            const sevBadge = c.severity === 'CRITICAL' ? '<span class="badge bg-danger">CRITICAL</span>' : (c.severity === 'HIGH' ? '<span class="badge bg-warning text-dark">HIGH</span>' : '<span class="badge bg-secondary">INFO</span>');
+            tr.innerHTML = `
+              <td class="fw-bold">${c.check}</td>
+              <td>${statusBadge} ${sevBadge}</td>
+              <td class="text-muted small">${c.detail}</td>
+            `;
+            checksTableBody.appendChild(tr);
+          });
+        }
+
+        // Analysis Subtab
+        const pf = data.primaryFinding || { name: 'Security Validation', severity: 'INFO' };
+        findingName.innerText = pf.name || 'Security Validation';
+        findingName.className = pf.severity === 'CRITICAL' ? 'badge bg-danger fs-6 mb-2' : (pf.severity === 'HIGH' ? 'badge bg-warning text-dark fs-6 mb-2' : 'badge bg-info text-dark fs-6 mb-2');
+
+        owaspText.innerText = data.owasp || 'A04:2021 - Insecure Design';
+        mitreText.innerText = data.mitre || 'T1105';
+        expectedBehaviorText.innerText = data.expectedSecureBehavior || 'Server enforces independent allowlist and magic byte validation.';
+        remediationText.innerText = data.recommendation || 'Store files outside web root using random UUID filenames.';
+
+        // Audit Log Subtab
+        auditLogPreview.innerText = data.auditLogEntry || `[UPLOAD_SECURITY_AUDIT] [${res.status}] File: ${filename} | Action: PROCESSED`;
+
+      } catch (err) {
+        btnExecuteTest.disabled = false;
+        btnExecuteTest.innerHTML = '<i class="bi bi-play-fill me-2 fs-5"></i> Execute File Upload Security Test';
+        alert('Upload Security Test Error: ' + err.message);
+      }
+    });
+
+    // Refresh Audit Logs
+    const btnRefreshLogs = document.getElementById('btnRefreshLogs');
+    if (btnRefreshLogs) {
+      btnRefreshLogs.addEventListener('click', async () => {
+        try {
+          const res = await fetch('/api/upload/logs');
+          const data = await res.json();
+          const tbody = document.getElementById('logsTableBody');
+          tbody.innerHTML = '';
+
+          if (data.logs && data.logs.length > 0) {
+            data.logs.forEach(log => {
+              const tr = document.createElement('tr');
+              tr.innerHTML = `
+                <td><span class="badge bg-secondary">${log.id}</span></td>
+                <td class="text-nowrap text-muted">${log.timestamp}</td>
+                <td class="code-font text-break">${log.message}</td>
+              `;
+              tbody.appendChild(tr);
+            });
+          } else {
+            tbody.innerHTML = '<tr><td colspan="3" class="text-center py-4 text-muted">No logs recorded yet.</td></tr>';
+          }
+        } catch (e) {
+          alert('Failed to refresh logs: ' + e.message);
+        }
+      });
+    }
+
+  });
+</script>
+
+<%- include('../partials/footer') %>
