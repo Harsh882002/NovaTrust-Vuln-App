@@ -1,156 +1,195 @@
 # NovaTrust Bank 🛡️
 
-NovaTrust Bank is a production-looking internet banking web application designed specifically to demonstrate security vulnerabilities related to **OWASP Security Misconfiguration (A05:2021)**. 
+NovaTrust Bank is a production-looking modern internet banking web application designed for security testing, penetration testing practice, and AppSec training. It specifically showcases **OWASP Security Misconfigurations (A05:2021)**, **Vulnerable Components (A06:2021)**, **Software and Data Integrity Failures (A08:2021)**, and interactive mobile/API security flaw demonstrations.
 
-To users and auditors, this looks like a professional financial portal featuring responsive design, transactional workflows, analytics dashboards, and admin control lists. Behind the scenes, multiple configuration lapses exist for security analysts to discover during AppSec training, audits, and SOP writing.
-
-> [!CAUTION]
-> **WARNING: RUN ONLY LOCALLY.**
-> NovaTrust Bank is intentionally vulnerable. It binds strictly to `127.0.0.1` (localhost) on port `3000` to prevent exposure. Do not host this application on the public internet or production-accessible servers.
+While the application features a polished user interface—complete with user dashboards, transfer workflows, statement generation, profile management, and an administration panel—it intentionally contains realistic misconfigurations and security flaws for security research and training.
 
 ---
 
-## 🚀 Installation & Running
+> [!CAUTION]
+> **WARNING: RUN ONLY LOCALLY IN A ISOLATED TEST ENVIRONMENT.**
+> NovaTrust Bank is intentionally vulnerable. Do NOT deploy this application on public servers, staging environments, or production networks. Keep it restricted to localhost (`127.0.0.1`).
+
+---
+
+## 🛠️ Features & Technical Overview
+
+- **Banking Portal**: Account summaries, money transfers, statement views, beneficiary management, and coupon redemption.
+- **Admin Control Panel**: Customer management, transaction auditing, dependency inventory, and log viewing.
+- **API Engine**: REST API with JWT authentication, mobile OTP verification endpoints, and file upload handlers.
+- **Vulnerability Demonstrator Pages**: Interactive pages comparing **Vulnerable vs. Secure** implementations for OTP verification, file uploads, open redirects, and error handling.
+- **Embedded Database**: Local SQLite database auto-created and pre-seeded with sample users, financial records, and vouchers.
+
+---
+
+## 🚀 Quick Start Guide
 
 ### Prerequisites
-- [Node.js](https://nodejs.org/) (v16+)
+- [Node.js](https://nodejs.org/) (v16 or higher)
+- [npm](https://www.npmjs.com/)
 
-### Step-by-Step Launch
-1. Open a terminal and navigate to the project directory:
+### Running locally
+
+1. **Clone the repository**:
    ```bash
-   cd NovaTrust-Bank
+   git clone https://github.com/Harsh882002/NovaTrust-Vuln-App.git
+   cd NovaTrust-Vuln-App
    ```
-2. Install the application dependencies:
+
+2. **Install dependencies**:
    ```bash
    npm install
    ```
-3. Start the application:
+
+3. **Start the application**:
    ```bash
    npm start
    ```
-4. Access the web portal in your browser:
-   `http://localhost:3000`
+
+4. **Access the application**:
+   Navigate to [http://localhost:3000](http://localhost:3000) in your web browser.
 
 ---
 
-## 🗄️ Sample Database & Seed Accounts
+## 🗄️ Pre-seeded Test Accounts
 
-On initial launch, a SQLite database file `novatrust.sqlite` is automatically generated and seeded with data.
+The SQLite database (`novatrust.sqlite`) auto-seeds the following accounts on first launch:
 
-### Seeding Summary:
-- **Default Retail User**:
-  - **Username**: `john`
-  - **Password**: `password123`
-  - **Account Number**: `1002938475`
-  - **Balance**: `$12,450.75`
-  - **Card Number**: `4532 9812 3456 7890` (ATM PIN: `1987`)
-  - **Transactions**: 30 realistic entries (salary, rents, coffee, supermarkets) to match balance history.
-- **Default Admin User**:
-  - **Username**: `admin`
-  - **Password**: `admin123`
-- **Default Voucher**:
-  - **Voucher Code**: `SAVE50` (Redeems $50.00 to account balance)
+| Account Type | Username / Credentials | Context / Notes |
+| :--- | :--- | :--- |
+| **Retail User** | `john` / `password123` | Account: `1002938475` \| Balance: `$12,450.75` |
+| **Admin User** | `admin` / `admin123` | Portal access at `/admin` (or via host header manipulation) |
+| **Voucher Code**| `SAVE50` | Adds $50.00 credit to user balance (Target for Race Conditions) |
 
 ---
 
-## 🔍 Vulnerability Map (Security Misconfigurations)
+## 🔍 Detailed Vulnerability Map & Test Guide
 
-This section maps each implemented vulnerability, explaining where it is coded and how a penetration tester would verify it.
+Below is the comprehensive list of vulnerabilities implemented in NovaTrust Bank, categorized by OWASP risk areas:
 
-### 1. Predictable Session Token Generation & Session Mismanagement
-- **Location**: [server.js](file:///d:/security_misconfiguration/NovaTrust-Bank/server.js) (Line 30)
-- **Code Detail**: The application overrides default session ID generation with a custom `genid` function using a sequential counter prefix combined with low-entropy pseudo-random numbers (`NT_SESS_<counter>_<4-digit-rand>`). Additionally, session cookies miss `httpOnly` and `secure` flags and have a 10-year lifetime.
-- **Test Method**: Inspect the set `connect.sid` cookie value across multiple new sessions or requests. Notice the predictable format and sequential counter increment.
+### 1. Predictable Session ID & Mismanaged Cookies
+- **Location**: [server.js](file:///d:/security_misconfiguration/NovaTrust-Bank/server.js#L42-L57)
+- **Vulnerability**: Express session IDs use a sequential integer counter combined with low-entropy random numbers (`NT_SESS_<counter>_<rand>`). Cookies lack `httpOnly` and `secure` flags and have a 10-year expiration time (`maxAge: 315360000000`).
+- **How to Test**:
+  1. Open Developer Tools -> Application -> Cookies.
+  2. Note the format of `connect.sid`. Create multiple logins/sessions to observe the predictable counter increments.
+  3. Notice `HttpOnly` and `Secure` columns are unchecked, allowing JavaScript snippet theft via `document.cookie`.
 
-### 2. Weak Encryption / Obfuscation of Session Cookie (`auth_token`)
+### 2. Weak Base64 Session Token Cookie (`auth_token`)
 - **Location**: [authController.js](file:///d:/security_misconfiguration/NovaTrust-Bank/controllers/authController.js#L55-L63) & [authMiddleware.js](file:///d:/security_misconfiguration/NovaTrust-Bank/middleware/authMiddleware.js#L17-L22)
-- **Code Detail**: On successful login, the server generates a secondary `auth_token` cookie containing a JSON payload with `userId`, `username`, and `role`. It encodes the payload using unencrypted Base64 (`Buffer.from(payload).toString('base64')`) without signature verification.
-- **Test Method**: Inspect the `auth_token` cookie value in the browser developer tools (e.g. `auth_token=eyJ1c2VySWQiOjEsInVzZXJuYW1lIjoiam9obiIsInJvbGUiOiJ1c2VyIn0=`). Decode the string using `atob()` or `Buffer.from(..., 'base64')` to reveal the plaintext JSON object, or edit `"role":"user"` to `"role":"admin"` to escalate privileges.
+- **Vulnerability**: On login, a secondary cookie named `auth_token` stores raw user identity encoded only in Base64 without signature checking.
+- **How to Test**:
+  1. Inspect the `auth_token` cookie after logging in.
+  2. Base64 decode the string: `Buffer.from(cookie, 'base64').toString('ascii')`.
+  3. Modify `"role":"user"` to `"role":"admin"`, re-encode to Base64, set the cookie in your browser, and bypass privilege controls.
 
-### 3. Clickjacking
-- **Location**: [server.js](file:///d:/security_misconfiguration/NovaTrust-Bank/server.js)
-- **Code Detail**: The application does not load header configuration middlewares (like `helmet`) and fails to send the `X-Frame-Options` or `Content-Security-Policy: frame-ancestors` headers.
-- **Test Method**: Try loading this site inside an iframe element on a test HTML page. It will load successfully, indicating susceptibility to clickjacking attacks.
+### 3. Exposed `.git` Version Control System (OWASP A08:2021)
+- **Location**: [server.js](file:///d:/security_misconfiguration/NovaTrust-Bank/server.js#L33)
+- **Vulnerability**: The static file middleware serves the `.git` directory (`dotfiles: 'allow'`), exposing raw repository metadata, commit histories, configuration files, and internal source code.
+- **How to Test**:
+  1. Request `http://localhost:3000/.git/HEAD` or `http://localhost:3000/.git/config`.
+  2. Use tools like `git-dumper` or curl to fetch remote Git index files and reconstruct source files.
 
-### 2. Cross Domain Referer Leakage
-- **Location**: [reset-password.ejs](file:///d:/security_misconfiguration/NovaTrust-Bank/views/public/reset-password.ejs) (Line 10)
-- **Code Detail**: The page accepts the password reset token in the query parameters. It requests the jQuery library from `code.jquery.com` without setting a `Referrer-Policy` header.
-- **Test Method**: Trigger a reset request, click the link, and check the browser network panel. The request headers sent to `code.jquery.com` include your reset token in the `Referer` parameter.
-
-### 3. CORS Misconfiguration (Origin Reflection + Credentials)
+### 4. CORS Misconfiguration (Wildcard Reflection + Credentials)
 - **Location**: [corsMiddleware.js](file:///d:/security_misconfiguration/NovaTrust-Bank/middleware/corsMiddleware.js)
-- **Code Detail**: The CORS middleware dynamically sets `Access-Control-Allow-Origin` to the requesting client's `Origin` header while allowing credentials (`Access-Control-Allow-Credentials: true`).
-- **Test Method**: Send an API request using curl with a custom origin header:
-  ```bash
-  curl -H "Origin: http://evil-attacker.com" -I http://localhost:3000/dashboard
-  ```
+- **Vulnerability**: Reflects any incoming `Origin` header while returning `Access-Control-Allow-Credentials: true`.
+- **How to Test**:
+  1. Execute a curl request supplying an arbitrary attacker domain:
+     ```bash
+     curl -H "Origin: http://attacker.com" -I http://localhost:3000/dashboard
+     ```
+  2. Observe response headers returning `Access-Control-Allow-Origin: http://attacker.com` and `Access-Control-Allow-Credentials: true`.
 
-### 4. Execute After Redirect (EAR)
-- **Location**: [authController.js](file:///d:/security_misconfiguration/NovaTrust-Bank/controllers/authController.js) (Line 39)
-- **Code Detail**: Upon a successful login, the controller redirects the response to `/dashboard` but continues to write database logs because of a missing return statement.
-- **Test Method**: Review the server output log on login or check the logs table in the admin panel. The statement "Sensitive operation executed after redirect" runs and writes to the DB.
+### 5. Private Virtual Host Bypass (Host Header Manipulation)
+- **Location**: [adminController.js](file:///d:/security_misconfiguration/NovaTrust-Bank/controllers/adminController.js#L6)
+- **Vulnerability**: The `/admin` portal grants full administrative privileges if the incoming HTTP `Host` header equals `admin.localhost`, bypassing authentication checks.
+- **How to Test**:
+  1. Send a request without admin credentials:
+     ```bash
+     curl -H "Host: admin.localhost" http://localhost:3000/admin
+     ```
+  2. Access administrative panels and view sensitive user metrics.
 
-### 5, 6 & 8. Host/X-Forwarded-Host Injection & Password Reset Poisoning
-- **Location**: [authController.js](file:///d:/security_misconfiguration/NovaTrust-Bank/controllers/authController.js) (Line 126)
-- **Code Detail**: The password reset workflow resolves host domains by referencing `req.headers['x-forwarded-host']` or `req.headers.host` directly without domain checks.
-- **Test Method**: Send a forgot password request with custom headers:
-  ```bash
-  curl -X POST -H "X-Forwarded-Host: evil-attacker.com" -d "email=john.doe@novatrust.com" http://localhost:3000/forgot-password
-  ```
-  The generated reset link will lead to the spoofed domain.
+### 6. Host Header & Password Reset Poisoning
+- **Location**: [authController.js](file:///d:/security_misconfiguration/NovaTrust-Bank/controllers/authController.js#L126)
+- **Vulnerability**: Password reset links construct links using unvalidated header values from `req.headers['x-forwarded-host']` or `req.headers.host`.
+- **How to Test**:
+  1. Trigger password reset via `POST /forgot-password` with header `X-Forwarded-Host: evil-phishing.com`.
+  2. Check the system log or last reset link; the output reset URL points to `http://evil-phishing.com/reset-password?token=...`.
 
-### 7. Web Cache Poisoning
-- **Location**: [profile.ejs](file:///d:/security_misconfiguration/NovaTrust-Bank/views/authenticated/profile.ejs) (Line 41)
-- **Code Detail**: The server reflects the requesting host in the dashboard connection stats under "Server Target Domain" without sanitization.
-- **Test Method**: Access the settings page with a modified Host header via proxy. The modified host reflects in the DOM.
+### 7. Clickjacking (Missing Defensive Headers)
+- **Location**: [server.js](file:///d:/security_misconfiguration/NovaTrust-Bank/server.js)
+- **Vulnerability**: Missing `X-Frame-Options` and `Content-Security-Policy: frame-ancestors` headers.
+- **How to Test**:
+  1. Create an HTML file containing `<iframe src="http://localhost:3000/login"></iframe>`.
+  2. Open the file in a browser; the application renders inside the frame without restriction.
 
-### 9. Private Virtual Host Bypass
-- **Location**: [adminController.js](file:///d:/security_misconfiguration/NovaTrust-Bank/controllers/adminController.js) (Line 6)
-- **Code Detail**: The administration panel `/admin` restricts query access solely by validating if `host === 'admin.localhost'`. Standard credentials are not required.
-- **Test Method**: Run curl requests modifying the host parameters:
-  ```bash
-  curl -H "Host: admin.localhost" http://localhost:3000/admin
-  ```
+### 8. Cross-Domain Referer Leakage
+- **Location**: [reset-password.ejs](file:///d:/security_misconfiguration/NovaTrust-Bank/views/public/reset-password.ejs#L10)
+- **Vulnerability**: Query string tokens on sensitive pages (e.g., reset tokens) leak via the HTTP `Referer` header when fetching third-party resources (like external scripts/CDNs) without a `Referrer-Policy` header.
+- **How to Test**:
+  1. Open a reset URL: `http://localhost:3000/reset-password?token=SECRET_RESET_TOKEN`.
+  2. Check browser Developer Tools -> Network -> Header analysis for outgoing external CDN requests. The `Referer` header contains the full token string.
 
-### 10. robots.txt Exposition
-- **Location**: [robots.txt](file:///d:/security_misconfiguration/NovaTrust-Bank/robots.txt)
-- **Code Detail**: Configured paths disclose restricted folders `/backups`, `/uploads`, and `/config`, exposing system folder names to attackers.
+### 9. Race Condition in Coupon Redemption
+- **Location**: [bankingController.js](file:///d:/security_misconfiguration/NovaTrust-Bank/controllers/bankingController.js#L179)
+- **Vulnerability**: Voucher validation and database credit updates execute asynchronously without transactional locks.
+- **How to Test**:
+  1. Use Turbo Intruder or concurrent curl commands to send 10 parallel HTTP POST requests to `/redeem` with `code=SAVE50`.
+  2. Account balance increments by $50 multiple times instead of once.
 
-### 11. XMLRPC Interface
-- **Location**: [server.js](file:///d:/security_misconfiguration/NovaTrust-Bank/server.js) (Line 52)
-- **Code Detail**: The path `/xmlrpc.php` is active, accepting XML payloads and returning a `Success` message response.
-- **Test Method**: Send POST requests to `/xmlrpc.php` to verify.
+### 10. Stack Trace & Information Disclosure (Insecure Error Handling)
+- **Location**: [server.js](file:///d:/security_misconfiguration/NovaTrust-Bank/server.js#L153-L174) & [debugController.js](file:///d:/security_misconfiguration/NovaTrust-Bank/controllers/debugController.js)
+- **Vulnerability**: In development mode (`NODE_ENV !== 'production'`), unhandled runtime exceptions emit full stack traces, system paths, line numbers, and framework internals.
+- **How to Test**:
+  1. Access `/api/debug/vulnerable` or trigger a database error.
+  2. View JSON or plaintext responses containing detailed stack traces and system directories.
 
-### 12. Race Condition (Balance Coupon Credits)
-- **Location**: [bankingController.js](file:///d:/security_misconfiguration/NovaTrust-Bank/controllers/bankingController.js) (Line 179)
-- **Code Detail**: Coupon checks and balance modifications occur inside a `setTimeout` delay block without database transaction locking.
-- **Test Method**: Launch multiple simultaneous requests to `/redeem` with the code `SAVE50`. The coupon will be successfully processed multiple times, increasing john's balance beyond the $50 limit.
+### 11. Execute After Redirect (EAR)
+- **Location**: [authController.js](file:///d:/security_misconfiguration/NovaTrust-Bank/controllers/authController.js#L39)
+- **Vulnerability**: Missing return statement after `res.redirect()` allows subsequent database writes and logging operations to execute even after a redirect status header is sent.
+- **How to Test**:
+  1. Monitor server logs while performing redirected requests to observe post-redirect execution entries.
+
+### 12. Uncontrolled Resource Exhaustion (File Upload Memory Consumption)
+- **Location**: [uploadController.js](file:///d:/security_misconfiguration/NovaTrust-Bank/controllers/uploadController.js)
+- **Vulnerability**: Vulnerable upload endpoints accept large files into memory without stream limits or type sanitization.
+- **How to Test**:
+  1. Navigate to `/api/upload/vulnerable` or `/upload-center`.
+  2. Upload large files to analyze memory spikes vs. the rate-limited `/api/upload/secure` route.
 
 ---
 
-## 📦 OWASP A06:2021 – Vulnerable and Outdated Components
+## 🛠️ OWASP A06:2021 – Component Audit & Inventory Tools
 
-### Overview & Security Risks
-OWASP A06:2021 highlights risks associated with using software components (libraries, frameworks, dependencies) with known security advisories or outdated version baselines. Software Supply Chain attacks often exploit unpatched components to execute code, tamper with application state, or leak sensitive data.
+NovaTrust Bank integrates features for auditing vulnerable and outdated components:
 
-### Component Inventory & Auditing Features
-NovaTrust Bank includes educational pages and tools for component inventory review:
-- **Public Installed Components Page**: Navigating to `/installed-components` lists active dependencies, current version baselines, release dates, and security tracking metrics.
-- **Technology Stack Version Disclosure**: The `/about` page displays active framework, database driver, and client library versions.
-- **Admin Dependency Review**: Administrators can inspect system software packages at `/admin/components`.
-- **Simulated Security Scanner Report**: `/scanner-report` provides an interactive mock report demonstrating how automated tools evaluate software supply chains.
+- **Public Component Registry**: View dependency baselines at `/installed-components`.
+- **Admin Package Auditor**: Audit production libraries at `/admin/components`.
+- **Interactive Security Report**: Inspect simulated automated vulnerability scanner outputs at `/scanner-report`.
+- **NPM Security Audit**:
+  ```bash
+  npm run audit
+  ```
 
-### Running Security Audits
-To evaluate node package dependencies against the npm advisory registry:
-```bash
-npm run audit
-```
+---
 
-### Educational Overview of Security Scanning Tools
-- **`npm audit`**: Analyzes the project's dependency tree (`package.json` and `package-lock.json`) against the npm public vulnerability database to report known security advisories.
-- **OWASP Dependency-Check**: An open-source Software Bill of Materials (SBOM) and dependency analysis tool that identifies project dependencies and checks if there are any known, publicly disclosed vulnerabilities (CVEs).
-- **Snyk & Dependabot**: Automated developer security tools that continuously monitor repositories, raise pull requests for outdated/vulnerable packages, and enforce dependency security policies in CI/CD pipelines.
+## 🧪 Interactive Vulnerability Demonstrators & API Test Suite
 
+The application includes side-by-side comparative endpoints designed for testing:
 
-#   N o v a T r u s t - V u l n - A p p  
- 
+| Feature Area | Vulnerable Endpoint | Secure Endpoint |
+| :--- | :--- | :--- |
+| **Mobile OTP Verification** | `POST /api/verify-otp/vulnerable` | `POST /api/verify-otp/secure` |
+| **File Upload Stream** | `POST /api/upload/vulnerable` | `POST /api/upload/secure` |
+| **URL Redirection** | `GET /api/redirect/vulnerable?url=...` | `GET /api/redirect/secure?url=...` |
+| **Debug / Error Handling** | `GET /api/debug/vulnerable` | `GET /api/debug/secure` |
+| **Git Meta Control** | Direct access to `/.git/` | `GET /api/git/secure` |
+
+---
+
+## 📄 Disclaimer & Licensing
+
+NovaTrust Bank is created strictly for security training, educational demonstrations, and vulnerability testing in controlled environments. Unauthorized testing against target systems without explicit authorization is illegal.
+
+License: MIT
